@@ -8,6 +8,8 @@ import AdminHomePage from "../../pages/admin/AdminHomePage";
 import UnauthorizedPage from "../../pages/shared/UnauthorizedPage";
 import RoleRoute from "./RoleRoute";
 import PublicRoute from "./PublicRoute";
+import ServicesPage from "../../pages/student/ServicesPage";
+import AdminServicesPage from "../../pages/admin/AdminServicesPage";
 
 const router = createBrowserRouter([
   {
@@ -25,7 +27,7 @@ const router = createBrowserRouter([
     children: [
       {
         path: "/student",
-        element: <StudentHomePage />,
+        element: <ServicesPage />,
       },
     ],
   },
@@ -45,7 +47,7 @@ const router = createBrowserRouter([
     children: [
       {
         path: "/admin",
-        element: <AdminHomePage />,
+        element: <AdminServicesPage />,
       },
     ],
   },

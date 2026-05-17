@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useAuthStore } from "../../app/store/auth.store";
 import { registerApi } from "../../features/auth/api/auth.api";
 import { setAuthToken } from "../../features/auth/utils/tokenStorage";
+import AuthLayout from "../../layouts/AuthLayout";
 
 export default function RegisterPage() {
   const bootstrapAuth = useAuthStore((s) => s.bootstrapAuth);
@@ -14,7 +15,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  // Sau này thay bằng state từ mutation / react-query
+  // Sau này thay bằng mutation / react-query
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -35,101 +36,99 @@ export default function RegisterPage() {
 
       navigate("/");
     } catch (error: any) {
-      setError(error?.message || "register failed");
+      setError(error?.message || "Register failed");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-4">
-      <section className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-xl">
-        <div className="mb-8">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Create account
-          </h1>
-          <p className="mt-2 text-sm text-slate-400">
-            Register a new student account to start booking lessons.
-          </p>
+    <AuthLayout
+      title="Create an account"
+      description="Join our platform as a student to book lessons with our experienced tutors."
+    >
+      {error && (
+        <div className="mb-5 rounded-2xl border border-rose-200 bg-rose-50/80 px-4 py-3 text-sm text-rose-700">
+          {error}
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div>
+          <label
+            htmlFor="fullName"
+            className="mb-2 block text-sm font-medium text-slate-700"
+          >
+            Full name
+          </label>
+
+          <input
+            id="fullName"
+            type="text"
+            placeholder="Nguyen Van A"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            className="w-full rounded-2xl border border-violet-100 bg-white/80 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-300 focus:ring-4 focus:ring-violet-200/50"
+            required
+          />
         </div>
 
-        {error && (
-          <div className="mb-5 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div>
-            <label
-              htmlFor="fullName"
-              className="mb-2 block text-sm font-medium"
-            >
-              Full name
-            </label>
-            <input
-              id="fullName"
-              type="text"
-              placeholder="Nguyen Van A"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-              required
-            />
-          </div>
-
-          <div>
-            <label htmlFor="email" className="mb-2 block text-sm font-medium">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              placeholder="student@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-              required
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="password"
-              className="mb-2 block text-sm font-medium"
-            >
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              placeholder="At least 8 characters"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-              required
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full rounded-lg bg-blue-600 px-4 py-3 text-sm font-medium text-white transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+        <div>
+          <label
+            htmlFor="email"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
-            {isLoading ? "Creating account..." : "Register"}
-          </button>
-        </form>
+            Email
+          </label>
 
-        <p className="mt-6 text-center text-sm text-slate-400">
-          Already have an account?{" "}
-          <Link
-            to="/login"
-            className="font-medium text-blue-400 hover:text-blue-300"
+          <input
+            id="email"
+            type="email"
+            placeholder="student@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full rounded-2xl border border-violet-100 bg-white/80 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-300 focus:ring-4 focus:ring-violet-200/50"
+            required
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="password"
+            className="mb-2 block text-sm font-medium text-slate-700"
           >
-            Login
-          </Link>
-        </p>
-      </section>
-    </main>
+            Password
+          </label>
+
+          <input
+            id="password"
+            type="password"
+            placeholder="At least 8 characters"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full rounded-2xl border border-violet-100 bg-white/80 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-300 focus:ring-4 focus:ring-violet-200/50"
+            required
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={isLoading}
+          className="w-full rounded-2xl bg-gradient-to-r from-sky-400 via-violet-400 to-pink-400 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-200/70 transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isLoading ? "Creating account..." : "Register"}
+        </button>
+      </form>
+
+      <p className="mt-6 text-center text-sm text-slate-500">
+        Already have an account?{" "}
+        <Link
+          to="/login"
+          className="font-medium text-violet-600 transition hover:text-violet-500"
+        >
+          Login
+        </Link>
+      </p>
+    </AuthLayout>
   );
 }
