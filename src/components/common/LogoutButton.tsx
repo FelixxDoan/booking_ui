@@ -1,12 +1,14 @@
 
 import { LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useAuthStore } from "../../app/store/auth.store";
 
 export default function LogoutButton() {
   const navigate = useNavigate();
+  const logout = useAuthStore((s) =>s.logout)
 
   const handleLogout = () => {
-    localStorage.removeItem("booking_token");
+    logout()
 
     navigate("/login", {
       replace: true,

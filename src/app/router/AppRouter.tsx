@@ -10,14 +10,15 @@ import PublicRoute from "./PublicRoute";
 // import DashboardLayout from "../../layouts/DashboardLayout";
 
 import ServicesPage from "../../pages/student/ServicesPage";
-import TutorHomePage from "../../pages/tutor/TutorHomePage";
 import AdminHomePage from "../../pages/admin/AdminHomePage";
 import AdminServicesPage from "../../pages/admin/AdminServicesPage";
 import AdminAvailabilityPage from "../../pages/admin/AdminAvailabilityPage";
 import UnauthorizedPage from "../../pages/shared/UnauthorizedPage";
-import NewBookingPage from "../../pages/customer/NewBookingPage";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import AdminBookingsPage from "../../pages/admin/AdminBookingsPage";
+import MyBookingsPage from "../../pages/student/MyBookingsPage";
+import ProfilePage from "../../pages/shared/ProfilePage";
+import NewBookingPage from "../../pages/customer/NewBookingPage";
 
 const router = createBrowserRouter([
   {
@@ -56,9 +57,17 @@ const router = createBrowserRouter([
                     element: <ServicesPage />,
                   },
                   {
-                    path: "/bookings/new",
-                    element: <NewBookingPage />,
+                    path: "/student/my-bookings",
+                    element: <MyBookingsPage />,
                   },
+                  {
+                    path: "/student/profile",
+                    element: <ProfilePage />,
+                  },
+                  {
+                    path: "bookings/new",
+                    element:<NewBookingPage/>
+                  }
                 ],
               },
 
@@ -67,7 +76,7 @@ const router = createBrowserRouter([
                 children: [
                   {
                     path: "/tutor",
-                    element: <TutorHomePage />,
+                    element: <ProfilePage />,
                   },
                 ],
               },

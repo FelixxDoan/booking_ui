@@ -52,6 +52,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const token = getAuthToken();
     if (!token) {
       set({ isLoading: false });
+      get().logout();
       return;
     }
 
@@ -61,7 +62,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         get().logout();
         return;
       }
-
       get().setUser(res.data);
       get().setAccessToken(token);
 

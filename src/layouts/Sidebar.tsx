@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 
 import LogoutButton from "../components/common/LogoutButton";
-// import { useAuthStore } from "../../features/auth/auth.store";
+import { useAuthStore } from "../app/store/auth.store";
 
 const navItemsByRole = {
   STUDENT: [
@@ -19,12 +19,12 @@ const navItemsByRole = {
     },
     {
       label: "My Bookings",
-      path: "/my-bookings",
+      path: "/student/my-bookings",
       icon: CalendarDays,
     },
     {
       label: "Profile",
-      path: "/profile",
+      path: "/student/profile",
       icon: User,
     },
   ],
@@ -63,17 +63,17 @@ const navItemsByRole = {
       path: "/admin/availability",
       icon: Clock,
     },
+    {
+      label: "Booking",
+      path: "/admin/bookings",
+      icon: CalendarDays,
+    },
   ],
 };
 
 export default function Sidebar() {
-  // Đổi đoạn này theo auth store thật của bạn
-  // const { user } = useAuthStore();
-
-  const user = {
-    fullName: "Admin User",
-    role: "ADMIN",
-  };
+  
+  const { user } = useAuthStore();
 
   const navItems = navItemsByRole[user.role] ?? [];
 
@@ -81,7 +81,7 @@ export default function Sidebar() {
     <aside
       className="
     fixed left-6 top-1/2 z-20 hidden
-    max-h-[calc(100vh-3rem)] w-72 -translate-y-1/2
+    max-h-[calc(100vh-3rem)] w-56 -translate-y-1/2
     flex-col overflow-y-auto rounded-[28px]
     border border-white/70 bg-white/65 p-4
     shadow-xl backdrop-blur-xl lg:flex

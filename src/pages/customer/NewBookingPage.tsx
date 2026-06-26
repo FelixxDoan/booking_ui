@@ -51,15 +51,6 @@ export default function NewBookingPage() {
       return;
     }
 
-    console.log("Booking confirmed with details:", {
-      serviceId,
-      tutorId,
-      date,
-      startTime: selectedSlot.startTime,
-      endTime: selectedSlot.endTime,
-      notes,
-    });
-
     createBooking(
       {
         serviceId,
