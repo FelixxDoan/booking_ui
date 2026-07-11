@@ -18,7 +18,8 @@ import DashboardLayout from "../../layouts/DashboardLayout";
 import AdminBookingsPage from "../../pages/admin/AdminBookingsPage";
 import MyBookingsPage from "../../pages/student/MyBookingsPage";
 import ProfilePage from "../../pages/shared/ProfilePage";
-import NewBookingPage from "../../pages/customer/NewBookingPage";
+import NewBookingPage from "../../pages/student/NewBookingPage";
+import TutorBookingsPage from "../../pages/tutor/TutorBookingsPage";
 
 const router = createBrowserRouter([
   {
@@ -77,6 +78,10 @@ const router = createBrowserRouter([
                   {
                     path: "/tutor",
                     element: <ProfilePage />,
+                  },
+                  {
+                    path: "/tutor/bookings",
+                    element: <TutorBookingsPage />,
                   },
                 ],
               },

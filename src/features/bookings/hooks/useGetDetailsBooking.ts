@@ -4,10 +4,10 @@ import type { Booking } from "../types/booking.type";
 
 export const useGetDetailsBooking = (id: string) => {
     return useQuery<Booking>({
-        queryKey: ['get-details-booking', id],
+        queryKey: ['details-booking', id],
         queryFn: async () => {
             const { data } = await getDetailsBookingApi(id)
-            return data || {}
+            return data
         },
         enabled: !!id
     })

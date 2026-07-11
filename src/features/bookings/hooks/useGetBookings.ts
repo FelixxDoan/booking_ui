@@ -7,7 +7,7 @@ export const useGetBooking = () => {
         queryKey: ['get-bookings'],
         queryFn: async () => {
             const { data } = await getBookingsApi()
-            return data ?? []
+            return data
         }
     })
 }

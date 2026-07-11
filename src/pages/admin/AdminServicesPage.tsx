@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   useCreateService,
   useServices,
@@ -6,11 +6,10 @@ import {
 } from "../../features/services/hooks";
 import AppBackground from "../../layouts/AppBackground";
 import ServiceCardSkeleton from "../../components/common/ServiceCardSkeleton";
-import type {
-  Service,
-  CreateServicePayload,
-  UpdateServicePayload,
-} from "../../features/services/types/service.types";
+import type { Service } from "../../features/services/types/service.types";
+import ServiceFormModal from "../../components/booking/ServiceFormModal";
+import StatusBadgeAdmin from "../../components/booking/StatusBadgeAdmin";
+import StatCard from "../../components/booking/StatCard";
 
 export default function AdminServicesPage() {
   const { data: services = [], isLoading, isError } = useServices();
@@ -22,6 +21,66 @@ export default function AdminServicesPage() {
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingService, setEditingService] = useState<Service | null>(null);
+
+  const [filters, setFilters] = useState({
+    level: "all",
+    mode: "all",
+    duration: "all",
+    status: "all",
+  });
+
+  const levelOptions = useMemo(
+    () =>
+      Array.from(
+        new Set(services.map((item) => item.level).filter(Boolean)),
+      ).sort(),
+    [services],
+  );
+
+  const modeOptions = useMemo(
+    () =>
+      Array.from(
+        new Set(services.map((item) => item.mode).filter(Boolean)),
+      ).sort(),
+    [services],
+  );
+
+  const durationOptions = useMemo(
+    () =>
+      Array.from(new Set(services.map((item) => item.durationMinutes))).sort(
+        (a, b) => Number(a) - Number(b),
+      ),
+    [services],
+  );
+
+  const filteredServices = useMemo(() => {
+    return services.filter((service) => {
+      const matchLevel =
+        filters.level === "all" || service.level === filters.level;
+
+      const matchMode = filters.mode === "all" || service.mode === filters.mode;
+
+      const matchDuration =
+        filters.duration === "all" ||
+        String(service.durationMinutes) === filters.duration;
+
+      const matchStatus =
+        filters.status === "all" ||
+        (filters.status === "active" && service.isActive) ||
+        (filters.status === "inactive" && !service.isActive);
+
+      return matchLevel && matchMode && matchDuration && matchStatus;
+    });
+  }, [services, filters]);
+
+  const resetFilters = () => {
+    setFilters({
+      level: "all",
+      mode: "all",
+      duration: "all",
+      status: "all",
+    });
+  };
 
   const openCreateForm = () => {
     setEditingService(null);
@@ -78,15 +137,120 @@ export default function AdminServicesPage() {
         ) : (
           <div>
             <section className="mb-6 grid gap-4 md:grid-cols-3">
-              <StatCard label="Total Services" value={services.length} />
+              <StatCard
+                label="Total Services"
+                value={filteredServices.length}
+              />
+
               <StatCard
                 label="Active"
-                value={services.filter((item) => item.isActive).length}
+                value={filteredServices.filter((item) => item.isActive).length}
               />
+
               <StatCard
                 label="Inactive"
-                value={services.filter((item) => !item.isActive).length}
+                value={filteredServices.filter((item) => !item.isActive).length}
               />
+            </section>
+
+            <section className="mb-6 rounded-2xl border border-white/70 bg-white/75 p-5 shadow-lg shadow-slate-200/40 backdrop-blur-xl">
+              <div className="grid gap-4 md:grid-cols-5">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-500">
+                    Level
+                  </label>
+                  <select
+                    value={filters.level}
+                    onChange={(e) =>
+                      setFilters((prev) => ({ ...prev, level: e.target.value }))
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+                  >
+                    <option value="all">All levels</option>
+                    {levelOptions.map((level) => (
+                      <option key={level} value={level}>
+                        {level}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-500">
+                    Mode
+                  </label>
+                  <select
+                    value={filters.mode}
+                    onChange={(e) =>
+                      setFilters((prev) => ({ ...prev, mode: e.target.value }))
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+                  >
+                    <option value="all">All modes</option>
+                    {modeOptions.map((mode) => (
+                      <option key={mode} value={mode}>
+                        {mode}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-500">
+                    Duration
+                  </label>
+                  <select
+                    value={filters.duration}
+                    onChange={(e) =>
+                      setFilters((prev) => ({
+                        ...prev,
+                        duration: e.target.value,
+                      }))
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+                  >
+                    <option value="all">All durations</option>
+                    {durationOptions.map((duration) => (
+                      <option key={duration} value={String(duration)}>
+                        {duration} min
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-slate-500">
+                    Status
+                  </label>
+                  <select
+                    value={filters.status}
+                    onChange={(e) =>
+                      setFilters((prev) => ({
+                        ...prev,
+                        status: e.target.value,
+                      }))
+                    }
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-violet-400 focus:ring-2 focus:ring-violet-100"
+                  >
+                    <option value="all">All statuses</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                </div>
+
+                <div className="flex items-end">
+                  <button
+                    onClick={resetFilters}
+                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                  >
+                    Reset
+                  </button>
+                </div>
+              </div>
+
+              <p className="mt-4 text-xs text-slate-500">
+                Showing {filteredServices.length} of {services.length} services
+              </p>
             </section>
 
             <section className="overflow-hidden rounded-2xl border border-white/70 bg-white/75 shadow-lg shadow-slate-200/40 backdrop-blur-xl">
@@ -113,42 +277,53 @@ export default function AdminServicesPage() {
                   </thead>
 
                   <tbody className="divide-y divide-slate-100">
-                    {services.map((service) => (
-                      <tr key={service.id} className="hover:bg-violet-50/60">
-                        <td className="px-5 py-4 font-mono text-xs text-slate-600">
-                          {service.code}
-                        </td>
-                        <td className="px-5 py-4 font-medium text-slate-900">
-                          {service.name}
-                        </td>
-                        <td className="px-5 py-4 text-slate-600">
-                          {service.subject}
-                        </td>
-                        <td className="px-5 py-4 text-slate-600">
-                          {service.level}
-                        </td>
-                        <td className="px-5 py-4 text-slate-600">
-                          {service.mode}
-                        </td>
-                        <td className="px-5 py-4 text-slate-600">
-                          {service.durationMinutes} min
-                        </td>
-                        <td className="px-5 py-4 text-slate-600">
-                          {Number(service.price).toLocaleString("vi-VN")}đ
-                        </td>
-                        <td className="px-5 py-4">
-                          <StatusBadge isActive={service.isActive} />
-                        </td>
-                        <td className="px-5 py-4 text-right">
-                          <button
-                            onClick={() => openEditForm(service)}
-                            className="rounded-lg border border-violet-200 bg-violet-50/60 px-3 py-1.5 text-xs font-semibold text-violet-700 hover:bg-violet-100"
-                          >
-                            Edit
-                          </button>
+                    {filteredServices.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={9}
+                          className="px-5 py-10 text-center text-sm text-slate-500"
+                        >
+                          No services match the selected filters.
                         </td>
                       </tr>
-                    ))}
+                    ) : (
+                      filteredServices.map((service) => (
+                        <tr key={service.id} className="hover:bg-violet-50/60">
+                          <td className="px-5 py-4 font-mono text-xs text-slate-600">
+                            {service.code}
+                          </td>
+                          <td className="px-5 py-4 font-medium text-slate-900">
+                            {service.name}
+                          </td>
+                          <td className="px-5 py-4 text-slate-600">
+                            {service.subject}
+                          </td>
+                          <td className="px-5 py-4 text-slate-600">
+                            {service.level}
+                          </td>
+                          <td className="px-5 py-4 text-slate-600">
+                            {service.mode}
+                          </td>
+                          <td className="px-5 py-4 text-slate-600">
+                            {service.durationMinutes} min
+                          </td>
+                          <td className="px-5 py-4 text-slate-600">
+                            {Number(service.price).toLocaleString("vi-VN")}đ
+                          </td>
+                          <td className="px-5 py-4">
+                            <StatusBadgeAdmin isActive={service.isActive} />
+                          </td>
+                          <td className="px-5 py-4 text-right">
+                            <button
+                              onClick={() => openEditForm(service)}
+                              className="rounded-lg border border-violet-200 bg-violet-50/60 px-3 py-1.5 text-xs font-semibold text-violet-700 hover:bg-violet-100"
+                            >
+                              Edit
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -167,240 +342,5 @@ export default function AdminServicesPage() {
         />
       )}
     </AppBackground>
-  );
-}
-
-function StatCard({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="rounded-2xl border border-white/70 bg-white/70 p-5 shadow-md shadow-slate-200/40 backdrop-blur-xl">
-      <p className="text-sm font-medium text-slate-500">{label}</p>
-      <p className="mt-2 text-3xl font-bold text-slate-900">{value}</p>
-    </div>
-  );
-}
-
-function StatusBadge({ isActive }: { isActive: boolean }) {
-  return (
-    <span
-      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-        isActive
-          ? "bg-emerald-100/80 text-emerald-700"
-          : "bg-slate-200/70 text-slate-600"
-      }`}
-    >
-      {isActive ? "Active" : "Inactive"}
-    </span>
-  );
-}
-
-function ServiceFormModal({
-  service,
-
-  onClose,
-
-  onCreate,
-
-  onUpdate,
-  isSubmitting,
-}: {
-  service: Service | null;
-
-  onClose: () => void;
-
-  onCreate: (payload: CreateServicePayload) => Promise<unknown>;
-
-  onUpdate: (data: {
-    serviceId: string;
-
-    payload: UpdateServicePayload;
-  }) => Promise<unknown>;
-  isSubmitting: boolean;
-}) {
-  const isEditMode = service !== null;
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/30 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-2xl rounded-2xl border border-white/70 bg-white/90 shadow-2xl shadow-slate-900/10 backdrop-blur-xl">
-        <div className="flex items-center justify-between border-b border-slate-200 p-5">
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">
-              {isEditMode ? "Edit Service" : "Create Service"}
-            </h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Configure service information for booking.
-            </p>
-          </div>
-
-          <button
-            onClick={onClose}
-            className="rounded-lg px-3 py-1.5 text-sm text-slate-500 hover:bg-slate-100"
-          >
-            ✕
-          </button>
-        </div>
-
-        <form
-          className="space-y-5 p-5"
-          onSubmit={async (event) => {
-            event.preventDefault();
-
-            const formData = new FormData(event.currentTarget);
-
-            const payload = {
-              code: String(formData.get("code")),
-              name: String(formData.get("name")),
-              subject: String(formData.get("subject")),
-              description: String(formData.get("description") || ""),
-              durationMinutes: Number(formData.get("durationMinutes")),
-              price: Number(formData.get("price")),
-              level: String(formData.get("level")),
-              mode: String(formData.get("mode")),
-              isActive: formData.get("isActive") === "ACTIVE",
-            };
-
-            if (isEditMode) {
-              await onUpdate({ serviceId: service.id, payload });
-            } else {
-              await onCreate(payload);
-            }
-
-            onClose();
-          }}
-        >
-          <div className="grid gap-4 md:grid-cols-2">
-            <Input name="code" label="Code" defaultValue={service?.code} />
-            <Input name="name" label="Name" defaultValue={service?.name} />
-            <Input
-              name="subject"
-              label="Subject"
-              defaultValue={service?.subject}
-            />
-            <Input
-              name="durationMinutes"
-              label="Duration Minutes"
-              type="number"
-              defaultValue={service?.durationMinutes}
-            />
-            <Input
-              name="price"
-              label="Price"
-              type="number"
-              defaultValue={service?.price}
-            />
-
-            <Select
-              name="level"
-              label="Level"
-              defaultValue={service?.level ?? ""}
-            >
-              <option value="">Select level</option>
-              <option value="BEGINNER">Beginner</option>
-              <option value="INTERMEDIATE">Intermediate</option>
-              <option value="ADVANCED">Advanced</option>
-            </Select>
-
-            <Select name="mode" label="Mode" defaultValue={service?.mode ?? ""}>
-              <option value="">Select mode</option>
-              <option value="ONLINE">Online</option>
-              <option value="OFFLINE">Offline</option>
-            </Select>
-
-            <Select
-              name="isActive"
-              label="Status"
-              defaultValue={service?.isActive ? "ACTIVE" : "INACTIVE"}
-            >
-              <option value="ACTIVE">Active</option>
-              <option value="INACTIVE">Inactive</option>
-            </Select>
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
-              Description
-            </label>
-            <textarea
-              name="description"
-              defaultValue={service?.description ?? ""}
-              rows={4}
-              className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-violet-500"
-              placeholder="Short description about this service..."
-            />
-          </div>
-
-          <div className="flex justify-end gap-3 border-t border-slate-200 pt-5">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={isSubmitting}
-              className="rounded-xl border border-slate-300 bg-white/70 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-white"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-violet-700"
-            >
-              {isEditMode ? "Save Changes" : "Create Service"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  );
-}
-
-function Input({
-  name,
-  label,
-  type = "text",
-  defaultValue,
-}: {
-  name: string;
-  label: string;
-  type?: string;
-  defaultValue?: string | number;
-}) {
-  return (
-    <div>
-      <label className="mb-1 block text-sm font-medium text-slate-700">
-        {label}
-      </label>
-      <input
-        name={name}
-        type={type}
-        defaultValue={defaultValue}
-        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-violet-500"
-      />
-    </div>
-  );
-}
-
-function Select({
-  name,
-  label,
-  defaultValue,
-  children,
-}: {
-  name: string;
-  label: string;
-  defaultValue?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <label className="mb-1 block text-sm font-medium text-slate-700">
-        {label}
-      </label>
-      <select
-        name={name}
-        defaultValue={defaultValue}
-        className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-violet-500"
-      >
-        {children}
-      </select>
-    </div>
   );
 }

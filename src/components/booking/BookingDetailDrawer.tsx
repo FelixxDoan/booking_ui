@@ -108,10 +108,6 @@ const closeRescheduleModal = () => {
         <div className="flex items-start justify-between border-b border-slate-200 bg-white/90 px-5 py-4 backdrop-blur-xl sm:px-6">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <p className="font-mono text-sm font-semibold text-violet-700">
-                {booking.code}
-              </p>
-
               <StatusBadge status={booking.status} />
             </div>
 
@@ -180,8 +176,7 @@ const closeRescheduleModal = () => {
                       </p>
 
                       <p className="mt-1 truncate text-sm text-slate-500">
-                        {booking.tutor.tutorProfile?.headline ??
-                          booking.tutor.email}
+                        { booking.tutor.email}
                       </p>
                     </>
                   ) : (
@@ -203,8 +198,6 @@ const closeRescheduleModal = () => {
               <SectionTitle title="Booking information" />
 
               <dl className="mt-3 grid grid-cols-2 gap-x-5 gap-y-4 rounded-2xl border border-slate-200 bg-white p-5">
-                <DetailItem label="Booking code" value={booking.code} />
-                <DetailItem label="Service code" value={booking.service.code} />
                 <DetailItem label="Subject" value={booking.service.subject} />
 
                 <DetailItem

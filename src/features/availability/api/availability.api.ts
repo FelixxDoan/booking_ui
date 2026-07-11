@@ -12,8 +12,8 @@ export const getBlockSlotsApi = async () => {
 }
 
 export const updateWorkingHoursApi = async (payload: { workingHours: WorkingHours[] }) => {
-  const res = await axiosClient.patch("/availability/working-hours", payload);
-  return res.data;
+    const res = await axiosClient.patch("/availability/working-hours", payload);
+    return res.data;
 };
 
 
@@ -24,5 +24,21 @@ export const getAvailableSlotsApi = async (query: QueryAvailableSlot) => {
 
 export const getListTutorBySubjectApi = async (subject: string) => {
     const res = await axiosClient.get(`/availability/tutors?subject=${subject}`);
+    return res.data;
+}
+
+export const getAssignAvailableTutorsApi = async ({ 
+    subject,
+    tutorId,
+    startTime,
+    endTime,
+    bookingDate }: {
+        subject: string,
+        tutorId: number,
+        startTime: string,
+        endTime: string,
+        bookingDate: string
+    }) => {
+    const res = await axiosClient.get(`/availability/assign?subject=${subject}&tutorId=${tutorId}&startTime=${startTime}&endTime=${endTime}&bookingDate=${bookingDate}`);
     return res.data;
 }
